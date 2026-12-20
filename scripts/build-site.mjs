@@ -459,7 +459,18 @@ function paginaRecursos() {
       </a>`
     )
     .join("\n")}
-</div>`;
+</div>
+<article class="contenido">
+  <h2>Qué encontrarás en cada recurso</h2>
+  <ul>
+    ${recursos.map((r) => `<li><a href="${r.href}"><strong>${escapeHtml(r.titulo)}</strong></a>: ${escapeHtml(r.desc)}</li>`).join("\n    ")}
+  </ul>
+
+  <h2>Por dónde empezar</h2>
+  <p>Si es la primera vez que te planteas opositar, empieza por el artículo <a href="articulos/como-empezar-a-opositar.html">cómo empezar a opositar desde cero</a> y por la <a href="guia.html">guía general</a>: explican qué decidir antes de comprar un temario, cómo elegir cuerpo según tu titulación y qué tipo de proceso selectivo te vas a encontrar.</p>
+  <p>Si ya sabes a qué te quieres presentar, lo más útil suele ser revisar la página de su <a href="categorias.html">categoría</a>, donde explicamos cómo funcionan las oposiciones de ese sector y listamos las convocatorias publicadas en el BOE, y tener a mano el <a href="glosario.html">glosario</a> para leer las bases sin perderte en la terminología.</p>
+  <p>Y si buscas plazas de tu comunidad autónoma, recuerda que muchas convocatorias autonómicas solo se publican completas en su propio boletín: los tienes todos enlazados en <a href="boletines.html">boletines oficiales autonómicos</a>.</p>
+</article>`;
 }
 
 // ---------- helpers de SEO estructural ----------
@@ -1034,6 +1045,7 @@ ${migas(rutaMigas, base)}
     activeNav: "todas",
     base,
     bodyHtml: body,
+    indexable: INDEXAR_FICHAS, // índice de meses: solo enlaza a páginas noindex
     jsonLd: [migasJsonLd(rutaMigas, base)],
   });
 }
@@ -1398,7 +1410,7 @@ async function main() {
   }
   const mesesInfo = clavesMeses.map((clave) => ({ clave, total: porMes[clave].length }));
   await writeFile(path.join(DOCS_DIR, "archivo", "index.html"), paginaArchivoIndex(mesesInfo, "../"));
-  sitemapUrls.push({ loc: `${SITE_URL}/archivo/index.html`, lastmod: hoyIso });
+  if (INDEXAR_FICHAS) sitemapUrls.push({ loc: `${SITE_URL}/archivo/index.html`, lastmod: hoyIso });
 
   // ---------- "todas.html": las más recientes, con buscador cliente ----------
   const LIMITE_TODAS = 300;
