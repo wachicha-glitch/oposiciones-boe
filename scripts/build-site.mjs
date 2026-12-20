@@ -7,6 +7,7 @@
 import { readFile, writeFile, mkdir, rm, cp, readdir } from "node:fs/promises";
 import path from "node:path";
 import { ARTICULOS } from "./articulos.mjs";
+import { CATEGORIA_CONTENIDO } from "./categorias-contenido.mjs";
 import { COMUNIDAD_LABELS, COMUNIDAD_BOLETIN } from "./comunidades.mjs";
 
 const ROOT = process.cwd();
@@ -958,7 +959,8 @@ ${migas(rutaMigas, base)}
 <section class="lista">
   ${itemsCategoria.map((it) => tarjeta(it, base)).join("\n") || "<p>Todavía no hay convocatorias registradas en esta categoría.</p>"}
 </section>
-<nav class="paginacion" aria-label="Paginación">${prev}<span class="pagina-actual">Página ${pagina + 1} de ${totalPaginas}</span>${next}</nav>`;
+<nav class="paginacion" aria-label="Paginación">${prev}<span class="pagina-actual">Página ${pagina + 1} de ${totalPaginas}</span>${next}</nav>
+${pagina === 0 && CATEGORIA_CONTENIDO[catId] ? `<article class="contenido">${CATEGORIA_CONTENIDO[catId].replaceAll("{BASE}", base)}</article>` : ""}`;
 
   return layout({
     title: `${label} — convocatorias del BOE — ${SITE_NAME}${pagina > 0 ? ` (página ${pagina + 1})` : ""}`,
@@ -967,6 +969,9 @@ ${migas(rutaMigas, base)}
     activeNav: "categorias",
     base,
     bodyHtml: body,
+    // Solo la primera página (con el texto propio) se indexa; las siguientes
+    // son listados sin contenido propio.
+    indexable: pagina === 0,
     jsonLd: [migasJsonLd(rutaMigas, base), itemListJsonLd(itemsCategoria, SITE_URL)],
   });
 }
@@ -1155,6 +1160,7 @@ ${avisoBoletin}
     activeNav: "comunidades",
     base,
     bodyHtml: body,
+    indexable: pagina === 0,
     jsonLd: [migasJsonLd(rutaMigas, base), itemListJsonLd(itemsCom, SITE_URL)],
   });
 }
@@ -1309,7 +1315,7 @@ async function main() {
         path.join(DOCS_DIR, "categoria", nombreArchivo(catId, i)),
         paginaCategoriaListado(catId, label, pageItems, i, paginas.length, "../")
       );
-      sitemapUrls.push({
+      if (i === 0) sitemapUrls.push({
         loc: `${SITE_URL}/categoria/${nombreArchivo(catId, i)}`,
         lastmod: pageItems[0]?.fecha_publicacion ?? hoyIso,
       });
@@ -1361,7 +1367,7 @@ async function main() {
         path.join(DOCS_DIR, "comunidad", nombreArchivo(comId, i)),
         paginaComunidadListado(comId, COMUNIDAD_LABELS[comId], paginas[i], i, paginas.length, "../")
       );
-      sitemapUrls.push({
+      if (i === 0) sitemapUrls.push({
         loc: `${SITE_URL}/comunidad/${nombreArchivo(comId, i)}`,
         lastmod: paginas[i][0]?.fecha_publicacion ?? hoyIso,
       });
