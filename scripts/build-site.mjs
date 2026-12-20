@@ -37,8 +37,22 @@ const SITE_URL = "https://boeoposiciones.es"; // dominio propio
 // imprecisa sobre el sitio. Por eso está centralizado aquí: cambiar esta línea
 // actualiza los dos.
 const ADSENSE_PUB_ID = "pub-8860906281161147";
-const ADSENSE_SNIPPET = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${ADSENSE_PUB_ID}" crossorigin="anonymous"></script>
-<meta name="google-adsense-account" content="ca-${ADSENSE_PUB_ID}">`;
+// La meta de verificación va en TODAS las páginas; el script de anuncios solo
+// en las páginas indexables (ver INDEXAR_FICHAS más abajo).
+const ADSENSE_META = `<meta name="google-adsense-account" content="ca-${ADSENSE_PUB_ID}">`;
+const ADSENSE_SCRIPT = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${ADSENSE_PUB_ID}" crossorigin="anonymous"></script>`;
+
+// Las fichas individuales (/oposicion/*) y el archivo mensual se generan
+// automáticamente a partir del BOE y casi todo su texto es plantilla común.
+// Para Google eso es "contenido de poco valor generado a escala", el motivo
+// habitual de rechazo en AdSense. Por eso esas páginas se publican con
+// <meta robots="noindex, follow">, no entran en el sitemap y no cargan el
+// script de anuncios. Siguen siendo navegables y útiles para el usuario.
+// Si algún día las fichas tienen contenido propio de verdad, pon esto a true.
+const INDEXAR_FICHAS = false;
+
+// Correo de contacto público. Recomendado: una dirección exclusiva para la web.
+const CONTACTO_EMAIL = "fertorreenciso@gmail.com";
 
 // Google tag (gtag.js / Analytics). Incluye el "Consent Mode" en modo denegado por
 // defecto: hasta que la persona acepte el banner de cookies, no se activa el
@@ -89,7 +103,7 @@ function formatearFecha(iso) {
   return `${parseInt(d, 10)} de ${meses[parseInt(m, 10) - 1]} de ${y}`;
 }
 
-function layout({ title, description, canonical, activeNav, bodyHtml, base = "", jsonLd = [] }) {
+function layout({ title, description, canonical, activeNav, bodyHtml, base = "", jsonLd = [], indexable = true }) {
   const ldScripts = jsonLd
     .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/<\//g, "<\\/")}</script>`)
     .join("\n");
@@ -101,7 +115,7 @@ function layout({ title, description, canonical, activeNav, bodyHtml, base = "",
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${canonical}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+${indexable ? "" : `<meta name="robots" content="noindex, follow">\n`}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${base}estilo.css">
@@ -127,7 +141,7 @@ function layout({ title, description, canonical, activeNav, bodyHtml, base = "",
 <meta name="twitter:description" content="${escapeHtml(description)}">
 <meta name="twitter:image" content="${SITE_URL}/og-image.png">
 ${GA_SNIPPET}
-${ADSENSE_SNIPPET}
+${indexable ? ADSENSE_SCRIPT + "\n" : ""}${ADSENSE_META}
 ${ldScripts}
 </head>
 <body>
@@ -150,7 +164,7 @@ ${bodyHtml}
 <footer class="pie">
   <div class="contenedor">
     <p>Datos obtenidos automáticamente del <a href="https://www.boe.es/datosabiertos/api/api.php" target="_blank" rel="noopener">API de datos abiertos del BOE</a> (Agencia Estatal Boletín Oficial del Estado). Este sitio no es un canal oficial; consulta siempre el <a href="https://www.boe.es" target="_blank" rel="noopener">BOE</a> para el texto legal completo antes de tomar decisiones.</p>
-    <p class="pie-links"><a href="${base}aviso-legal.html">Aviso legal</a> · <a href="${base}privacidad.html">Política de privacidad</a> · <button type="button" class="enlace-cookies" onclick="window.consentimientoCookies && window.consentimientoCookies.mostrarBanner()">Gestionar cookies</button> · <a href="${base}recursos.html">Recursos</a> · <a href="${base}articulos/index.html">Artículos</a> · <a href="${base}guia.html">Guía</a> · <a href="${base}faq.html">FAQ</a> · <a href="${base}glosario.html">Glosario</a> · <a href="${base}boletines.html">Boletines autonómicos</a></p>
+    <p class="pie-links"><a href="${base}sobre-nosotros.html">Sobre nosotros</a> · <a href="${base}contacto.html">Contacto</a> · <a href="${base}aviso-legal.html">Aviso legal</a> · <a href="${base}privacidad.html">Política de privacidad</a> · <button type="button" class="enlace-cookies" onclick="window.consentimientoCookies && window.consentimientoCookies.mostrarBanner()">Gestionar cookies</button> · <a href="${base}recursos.html">Recursos</a> · <a href="${base}articulos/index.html">Artículos</a> · <a href="${base}guia.html">Guía</a> · <a href="${base}faq.html">FAQ</a> · <a href="${base}glosario.html">Glosario</a> · <a href="${base}boletines.html">Boletines autonómicos</a></p>
   </div>
 </footer>
 <script src="${base}menu.js"></script>
@@ -510,7 +524,13 @@ function debeEmitirJobPosting(item, hoyIso) {
   return dias >= 0 && dias <= DIAS_VIGENCIA_JOBPOSTING;
 }
 
-function jobPostingJsonLd(item, urlAbs) {
+function sumarDias(iso, dias) {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+function jobPostingJsonLd(item, urlAbs, hoyIso) {
   const region =
     item.comunidad && !["estatal", "sin-determinar"].includes(item.comunidad)
       ? COMUNIDAD_LABELS[item.comunidad]
@@ -523,6 +543,10 @@ function jobPostingJsonLd(item, urlAbs) {
     title: tituloCorto(item),
     description: item.titulo + ` Convocatoria publicada por ${item.departamento}. Consulta el texto oficial completo en el enlace del BOE incluido en esta página.`,
     datePosted: item.fecha_publicacion,
+    // Fecha de caducidad orientativa: debeEmitirJobPosting ya deja de marcar
+    // la oferta pasado ese margen, así que nunca queda una oferta "abierta"
+    // indefinidamente en los datos estructurados.
+    validThrough: sumarDias(item.fecha_publicacion, DIAS_VIGENCIA_JOBPOSTING),
     hiringOrganization: {
       "@type": "Organization",
       name: item.departamento,
@@ -544,7 +568,7 @@ function jobPostingJsonLd(item, urlAbs) {
       },
     },
   };
-  // Omitimos deliberadamente validThrough, baseSalary y streetAddress: no los
+  // Omitimos deliberadamente baseSalary y streetAddress: no los
   // conocemos con certeza a partir del sumario del BOE, y Google considera
   // peor un dato estructurado inexacto que uno ausente. Son campos
   // recomendados, no obligatorios.
@@ -595,7 +619,7 @@ function paginaAvisoLegal() {
 <section class="hero"><h1>Aviso legal</h1></section>
 <article class="contenido">
   <h2>Titularidad del sitio</h2>
-  <p>Titular del sitio: Fernando Torre-Enciso Pérez, NIF 55399935L. Correo de contacto: fertorreenciso@gmail.com.</p>
+  <p>Titular del sitio: Fernando Torre-Enciso Pérez, NIF 55399935L. Correo de contacto: ${CONTACTO_EMAIL}.</p>
 
   <h2>Naturaleza del sitio</h2>
   <p>Este sitio web no es un canal oficial de la Agencia Estatal Boletín Oficial del Estado ni de ninguna otra administración pública. Su único objetivo es facilitar la consulta de convocatorias de empleo público que ya son de acceso libre y gratuito en el BOE, organizándolas y clasificándolas para mayor comodidad del usuario.</p>
@@ -624,10 +648,51 @@ function paginaPrivacidad() {
   <p><button type="button" onclick="window.consentimientoCookies && window.consentimientoCookies.mostrarBanner()" style="font: inherit; font-weight: 600; color: var(--oro); background: none; border: 1px solid currentColor; border-radius: 3px; padding: 8px 16px; cursor: pointer;">Gestionar cookies</button></p>
 
   <h2>Tus derechos</h2>
-  <p>Puedes ejercer tus derechos de acceso, rectificación, supresión y oposición escribiendo a fertorreenciso@gmail.com.</p>
+  <p>Puedes ejercer tus derechos de acceso, rectificación, supresión y oposición escribiendo a ${CONTACTO_EMAIL}.</p>
 
   <h2>Contacto</h2>
-  <p>Correo de contacto: fertorreenciso@gmail.com.</p>
+  <p>Correo de contacto: ${CONTACTO_EMAIL}.</p>
+</article>`;
+}
+
+function paginaSobreNosotros() {
+  return `
+<section class="hero"><h1>Sobre nosotros</h1></section>
+<article class="contenido">
+  <h2>Qué es ${SITE_NAME}</h2>
+  <p>${SITE_NAME} es un proyecto independiente y gratuito que reúne cada día las convocatorias de oposiciones y empleo público que publica el Boletín Oficial del Estado. Nació de una necesidad muy concreta: el BOE publica decenas de anuncios diarios en su sección "II.B. Oposiciones y concursos", mezclados con nombramientos, listas de admitidos y correcciones, y encontrar los que le interesan a cada persona lleva tiempo.</p>
+  <p>Aquí esos anuncios se ordenan por <a href="categorias.html">categoría profesional</a> (sanidad, docencia, justicia, policía, administración local…) y por <a href="comunidades.html">comunidad autónoma</a>, para que puedas ver de un vistazo qué se ha publicado en tu ámbito.</p>
+
+  <h2>De dónde salen los datos</h2>
+  <p>Los datos se obtienen directamente de la <a href="https://www.boe.es/datosabiertos/api/api.php" target="_blank" rel="noopener">API oficial de datos abiertos del BOE</a>, de lunes a sábado, poco después de que se publique cada sumario. No se copian textos completos: cada anuncio enlaza siempre a su versión oficial en HTML y PDF, que es la única con validez legal.</p>
+  <p>La clasificación por categoría, ámbito y tipo de trámite se hace de forma automática a partir del título y del organismo convocante. Es orientativa y puede contener errores; si detectas alguno, nos ayuda mucho que nos lo comuniques desde la página de <a href="contacto.html">contacto</a>.</p>
+
+  <h2>Contenido propio</h2>
+  <p>Además del listado diario, publicamos <a href="articulos/index.html">artículos</a>, una <a href="guia.html">guía para preparar una oposición</a>, <a href="faq.html">preguntas frecuentes</a> y un <a href="glosario.html">glosario de términos</a> escritos para explicar, en lenguaje claro, cómo funcionan los procesos selectivos: plazos, requisitos, grupos de clasificación, bolsas de empleo o qué hacer si te excluyen.</p>
+
+  <h2>Independencia</h2>
+  <p>Este sitio no es un canal oficial de la Agencia Estatal Boletín Oficial del Estado ni de ninguna administración pública, y no tiene relación con academias ni preparadores. Su mantenimiento se financia, en su caso, con publicidad, lo que permite que la consulta sea siempre gratuita y sin registro.</p>
+
+  <h2>Quién está detrás</h2>
+  <p>El sitio lo mantiene su titular, identificado en el <a href="aviso-legal.html">aviso legal</a>. Puedes escribirnos para cualquier duda, error o sugerencia desde la página de <a href="contacto.html">contacto</a>.</p>
+</article>`;
+}
+
+function paginaContacto() {
+  return `
+<section class="hero"><h1>Contacto</h1></section>
+<article class="contenido">
+  <p>Puedes escribirnos a <a href="mailto:${CONTACTO_EMAIL}">${CONTACTO_EMAIL}</a>. Leemos todos los mensajes y respondemos en cuanto podemos, normalmente en pocos días.</p>
+
+  <h2>Para qué puedes escribirnos</h2>
+  <ul>
+    <li><strong>Errores de clasificación:</strong> una convocatoria que aparece en una categoría o comunidad que no le corresponde. Indícanos el identificador del BOE (por ejemplo, BOE-A-2026-12345).</li>
+    <li><strong>Sugerencias:</strong> categorías, filtros o artículos que te gustaría ver en el sitio.</li>
+    <li><strong>Privacidad:</strong> ejercicio de tus derechos sobre datos personales, según se explica en la <a href="privacidad.html">política de privacidad</a>.</li>
+  </ul>
+
+  <h2>Lo que no podemos hacer</h2>
+  <p>No somos una administración pública ni una academia: no podemos tramitar solicitudes, resolver dudas sobre un expediente concreto ni asesorar legalmente. Para eso debes dirigirte al organismo convocante, cuyos datos de contacto figuran en las bases publicadas en el <a href="https://www.boe.es" target="_blank" rel="noopener">BOE</a>.</p>
 </article>`;
 }
 
@@ -862,8 +927,11 @@ ${migas(rutaMigas, base)}
     activeNav: "",
     base,
     bodyHtml: body,
-    jsonLd: debeEmitirJobPosting(item, hoyIso)
-      ? [jobPostingJsonLd(item, urlAbs), migasJsonLd(rutaMigas, base)]
+    indexable: INDEXAR_FICHAS,
+    // Google ignora los datos estructurados de páginas noindex, así que el
+    // JobPosting solo se emite cuando las fichas son indexables.
+    jsonLd: INDEXAR_FICHAS && debeEmitirJobPosting(item, hoyIso)
+      ? [jobPostingJsonLd(item, urlAbs, hoyIso), migasJsonLd(rutaMigas, base)]
       : [migasJsonLd(rutaMigas, base)],
   });
 }
@@ -934,6 +1002,7 @@ ${migas(rutaMigas, base)}
     activeNav: "todas",
     base,
     bodyHtml: body,
+    indexable: INDEXAR_FICHAS,
     jsonLd: [migasJsonLd(rutaMigas, base), itemListJsonLd(itemsMes, SITE_URL)],
   });
 }
@@ -1223,7 +1292,7 @@ async function main() {
   // ---------- ficha individual por cada convocatoria ----------
   for (const item of registros) {
     await writeFile(path.join(DOCS_DIR, "oposicion", `${item.id}.html`), paginaOposicion(item, "../", hoyIso));
-    sitemapUrls.push({ loc: `${SITE_URL}/oposicion/${item.id}.html`, lastmod: item.fecha_publicacion });
+    if (INDEXAR_FICHAS) sitemapUrls.push({ loc: `${SITE_URL}/oposicion/${item.id}.html`, lastmod: item.fecha_publicacion });
   }
 
   // ---------- categorías: hub + páginas paginadas por categoría ----------
@@ -1318,7 +1387,7 @@ async function main() {
         path.join(DOCS_DIR, "archivo", nombreArchivo(clave, i)),
         paginaArchivoMes(clave, pageItems, i, paginas.length, "../")
       );
-      sitemapUrls.push({ loc: `${SITE_URL}/archivo/${nombreArchivo(clave, i)}`, lastmod: pageItems[0]?.fecha_publicacion ?? hoyIso });
+      if (INDEXAR_FICHAS) sitemapUrls.push({ loc: `${SITE_URL}/archivo/${nombreArchivo(clave, i)}`, lastmod: pageItems[0]?.fecha_publicacion ?? hoyIso });
     }
   }
   const mesesInfo = clavesMeses.map((clave) => ({ clave, total: porMes[clave].length }));
@@ -1370,6 +1439,8 @@ async function main() {
     ["faq.html", `Preguntas frecuentes sobre oposiciones — ${SITE_NAME}`, "Respuestas a las dudas más habituales sobre plazos, requisitos y el proceso de oposiciones en España.", "recursos", paginaFaq()],
     ["glosario.html", `Glosario de términos de oposiciones — ${SITE_NAME}`, "Diccionario de los términos más habituales en las bases de una convocatoria de empleo público: turno libre, autobaremo, OEP y más.", "recursos", paginaGlosario()],
     ["boletines.html", `Boletines oficiales autonómicos — ${SITE_NAME}`, "Enlaces directos a los boletines oficiales de cada comunidad autónoma española, para convocatorias que no se publican en el BOE.", "recursos", paginaBoletines()],
+    ["sobre-nosotros.html", `Sobre nosotros — ${SITE_NAME}`, "Qué es Oposiciones BOE Hoy, de dónde salen los datos, cómo se clasifican las convocatorias y quién mantiene el sitio.", "", paginaSobreNosotros()],
+    ["contacto.html", `Contacto — ${SITE_NAME}`, "Cómo contactar con Oposiciones BOE Hoy para comunicar errores, enviar sugerencias o ejercer tus derechos de privacidad.", "", paginaContacto()],
     ["aviso-legal.html", `Aviso legal — ${SITE_NAME}`, "Aviso legal del sitio.", "", paginaAvisoLegal()],
     ["privacidad.html", `Política de privacidad y cookies — ${SITE_NAME}`, "Política de privacidad y uso de cookies, incluida la publicidad de terceros.", "", paginaPrivacidad()],
   ];
