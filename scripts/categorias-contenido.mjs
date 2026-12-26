@@ -32,7 +32,8 @@ export const CATEGORIA_CONTENIDO = {
 <h2>Qué comprobar antes de empezar a preparar</h2>
 <p>Los requisitos de acceso en estos cuerpos son más estrictos que en el resto del empleo público, y conviene revisarlos en las bases antes de invertir meses de estudio: nacionalidad española, titulación mínima, límites de edad (cuando los hay), estatura en algunas convocatorias locales, permisos de conducir exigidos y ausencia de antecedentes penales. El cuadro de exclusiones médicas también merece una lectura atenta, porque algunas condiciones son motivo de exclusión aunque no impidan hacer vida normal.</p>
 <p>Un consejo práctico: entrena el físico desde el primer día, en paralelo al temario. Las marcas no se mejoran en las últimas semanas, y llegar justo a las pruebas físicas después de aprobar el examen teórico es una de las situaciones más frustrantes del proceso.</p>
-<p>Para entender la terminología de las bases (fase de oposición, nota de corte, lista de aprobados) puedes consultar nuestro <a href="{BASE}glosario.html">glosario</a> y la <a href="{BASE}guia.html">guía general de oposiciones</a>.</p>`,
+<p>Para entender la terminología de las bases (fase de oposición, nota de corte, lista de aprobados) puedes consultar nuestro <a href="{BASE}glosario.html">glosario</a> y la <a href="{BASE}guia.html">guía general de oposiciones</a>.</p>
+<p><strong>Guía detallada:</strong> <a href="{BASE}articulos/oposicion-policia-nacional-escala-basica.html">Policía Nacional, Escala Básica</a>, requisitos, marcas de las pruebas físicas y examen.</p>`,
 
   "bomberos": `
 <h2>Quién convoca las plazas de bombero</h2>
@@ -68,7 +69,8 @@ export const CATEGORIA_CONTENIDO = {
 <h2>Concurso-oposición y bolsas de trabajo</h2>
 <p>El sistema más habitual en sanidad es el <strong>concurso-oposición</strong>: un examen (normalmente tipo test, a veces con supuesto práctico) más una fase de méritos en la que puntúan la experiencia trabajada en servicios de salud, la formación continuada, los cursos acreditados y otros méritos. La experiencia suele pesar mucho, lo que favorece a quien ya trabaja como eventual o interino.</p>
 <p>Por eso es muy importante entender las <strong>bolsas de trabajo</strong>: además de las plazas fijas, casi todos los servicios de salud mantienen listas para contratos temporales y sustituciones, y la nota del examen suele servir para ordenarlas. Presentarse a una oposición aunque no se aspire a plaza fija ese año puede ser la puerta de entrada para acumular experiencia. Lo explicamos con más detalle en el artículo sobre <a href="{BASE}articulos/bolsas-de-trabajo-y-interinidad.html">bolsas de trabajo e interinidad</a>.</p>
-<p>Ten en cuenta que muchos procesos sanitarios se publican completos solo en el boletín autonómico. Si buscas plazas de un servicio de salud concreto, revisa también su boletín y su web de empleo.</p>`,
+<p>Ten en cuenta que muchos procesos sanitarios se publican completos solo en el boletín autonómico. Si buscas plazas de un servicio de salud concreto, revisa también su boletín y su web de empleo.</p>
+<p><strong>Guía detallada:</strong> <a href="{BASE}articulos/oposicion-enfermeria.html">Oposiciones de Enfermería</a>, comparamos las convocatorias de INGESA e Instituciones Penitenciarias.</p>`,
 
   "docencia": `
 <h2>Dos mundos distintos: enseñanza no universitaria y universidad</h2>
@@ -104,7 +106,8 @@ export const CATEGORIA_CONTENIDO = {
 
 <h2>Instituciones Penitenciarias</h2>
 <p>Aunque no forman parte de la Administración de Justicia en sentido estricto, en esta categoría también aparecen a menudo convocatorias de <strong>Instituciones Penitenciarias</strong> (por ejemplo, el cuerpo de ayudantes), que dependen del Ministerio del Interior. Tienen su propio temario y suelen incluir un reconocimiento médico.</p>
-<p>Como en el resto de convocatorias, el detalle (número de plazas por ámbito, temario, calendario de pruebas) está en las bases completas enlazadas desde cada anuncio del BOE. Si es tu primera oposición, nuestro artículo <a href="{BASE}articulos/como-empezar-a-opositar.html">cómo empezar a opositar desde cero</a> te ayudará a organizarte.</p>`,
+<p>Como en el resto de convocatorias, el detalle (número de plazas por ámbito, temario, calendario de pruebas) está en las bases completas enlazadas desde cada anuncio del BOE. Si es tu primera oposición, nuestro artículo <a href="{BASE}articulos/como-empezar-a-opositar.html">cómo empezar a opositar desde cero</a> te ayudará a organizarte.</p>
+<p><strong>Guía detallada:</strong> <a href="{BASE}articulos/oposicion-auxilio-judicial.html">Auxilio Judicial</a>, cómo se puntúa el examen, temario y plazas por territorio.</p>`,
 
   "administracion-general": `
 <h2>La Administración General del Estado</h2>
@@ -122,7 +125,8 @@ export const CATEGORIA_CONTENIDO = {
 <h2>Cómo suele ser el proceso</h2>
 <p>La mayoría de cuerpos generales se acceden por <strong>oposición</strong>, sin fase de méritos en el turno libre, lo que permite aprobar sin experiencia previa. El examen suele combinar un cuestionario tipo test sobre el temario (organización del Estado, derecho administrativo, gestión de personal y financiera) con una parte práctica, por ejemplo de ofimática en el cuerpo auxiliar o un supuesto en los cuerpos superiores.</p>
 <p>Un rasgo importante de la AGE es la <strong>movilidad geográfica</strong>: las plazas se ofertan en distintas provincias y el destino se elige según el orden de puntuación. Quien queda en los primeros puestos elige antes; quien aprueba justo puede tener que trasladarse. Es un factor a valorar antes de elegir cuerpo.</p>
-<p>Para saber cómo se cuentan los plazos de presentación de solicitudes (días hábiles, naturales, a partir de qué día), consulta nuestro artículo sobre <a href="{BASE}articulos/plazos-y-como-se-cuentan.html">plazos y cómo se cuentan</a>.</p>`,
+<p>Para saber cómo se cuentan los plazos de presentación de solicitudes (días hábiles, naturales, a partir de qué día), consulta nuestro artículo sobre <a href="{BASE}articulos/plazos-y-como-se-cuentan.html">plazos y cómo se cuentan</a>.</p>
+<p><strong>Guía detallada:</strong> <a href="{BASE}articulos/oposicion-auxiliar-administrativo-estado.html">Auxiliar Administrativo del Estado</a>, plazas, examen y cambios en el temario de la última convocatoria.</p>`,
 
   "ayuntamientos": `
 <h2>Por qué en el BOE solo aparece un resumen</h2>

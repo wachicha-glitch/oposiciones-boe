@@ -7,7 +7,11 @@
 // Cada artículo: { slug, titulo, descripcion, fecha, cuerpo }
 // El cuerpo es HTML (se inserta tal cual dentro de <article class="contenido">).
 
+import { GUIAS_OPOSICIONES } from "./guias-oposiciones.mjs";
+
 export const ARTICULOS = [
+  ...GUIAS_OPOSICIONES,
+
   {
     slug: "como-empezar-a-opositar",
     titulo: "Cómo empezar a opositar desde cero: guía paso a paso",
